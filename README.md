@@ -60,7 +60,7 @@ python -m unittest discover tests
 
 `examples/` is an extensive set of AI-generated code meant to assist learning Python. It is a guided tour of the most
 important language features (basics, control flow, functions, f-strings, regex, comprehensions, `collections`,
-`itertools`, classes and dataclasses, search algorithms) as well as external dependencies that can come in handy for
+`itertools`, `math`, classes and dataclasses, search algorithms) as well as external dependencies that can come in handy for
 puzzles (`numpy`, `networkx`, `shapely`). Each topic is a module of small `demo_*` functions with explanatory comments,
 and each demo checks its results with `assert`, so running the examples also proves they are right.
 

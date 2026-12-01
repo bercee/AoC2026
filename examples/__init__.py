@@ -24,6 +24,7 @@ TOPICS = [
     "comprehensions",        # list / set / dict / generator comprehensions
     "collections_examples",  # Counter, defaultdict, deque, namedtuple, heapq, bisect
     "itertools_examples",    # itertools
+    "math_examples",         # math.prod/gcd/lcm/isqrt/dist, statistics, Fraction, float pitfalls
     "classes_and_modules",   # classes, dunder methods, dataclasses, __name__, context managers
     "search",                # BFS / DFS / Dijkstra / memoised DP, putting it all together
     "numpy_examples",        # NumPy: grids, masks, slicing, broadcasting, prefix sums, pitfalls
