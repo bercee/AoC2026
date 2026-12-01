@@ -1,0 +1,10 @@
+session_id.txt
+.venv/
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+.pytest_cache/
+# Puzzle inputs, cached pages and submission logs. AoC asks people not to publish personal inputs.
+assets/
+*.egg-info/

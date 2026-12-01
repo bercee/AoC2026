@@ -1,0 +1,14 @@
+"""Your playground: type anything here, then run it with
+
+    python3 playground/run.py        (once)
+    python3 playground/run.py -w     (re-runs every time you save this file)
+
+A bare expression on its own line is shown like in a REPL: "[line N] value".
+Replace everything below with whatever you want to try.
+"""
+from itertools import repeat
+
+from utils import ints  # project helpers can be imported too
+l = 10
+t = [ [0]*l for _ in range(l)]
+print (t)
