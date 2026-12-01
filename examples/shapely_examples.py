@@ -1,4 +1,4 @@
-"""Shapely for Advent of Code: 2D polygons, containment, intersections and area.
+"""Shapely for Advent of Code: 2D polygons, lines/segments/rays, containment, intersections and area.
 
 The rule of thumb: use Shapely when a puzzle talks about *shapes* (a polygon, a region, a rectangle that
 must fit inside something). Keep ``utils.vectors.Vec2`` for points, offsets and grid steps. Shapely is 2D only.
@@ -37,6 +37,28 @@ def demo_building_shapes():
     line = LineString([(0, 0), (4, 0)])
     pt = Point(3, 4)
     show("area / length / point", (r.area, line.length, (pt.x, pt.y)))
+
+
+def demo_points_and_sides():
+    """get the corner points and the sides (edges) of a polygon or box, e.g. one returned by box()"""
+    r = box(2, 3, 9, 5)  # imagine this came from another function: no access to the original arguments
+
+    c = list(r.exterior.coords)  # the ring REPEATS the first point at the end: 5 coords for 4 corners
+    assert c[0] == c[-1] and len(c) == 5
+    corners = c[:-1]  # the 4 distinct corner points
+    show("corners", corners)
+
+    # zip(c, c[1:]) pairs each point with the next one; the closing side (last corner -> first) is
+    # already there because of the repeated first point, so no wrap-around is needed.
+    sides = [LineString(pair) for pair in zip(c, c[1:])]
+    assert len(sides) == 4
+    assert sorted(s.length for s in sides) == [2.0, 2.0, 7.0, 7.0]
+    show("sides as (start, end) tuples", list(zip(c, c[1:])))
+
+    # With a plain vertex list (no repeated first point) you must close the loop yourself:
+    pts = CORNERS
+    edges = list(zip(pts, pts[1:] + pts[:1]))
+    assert len(edges) == len(pts)
 
 
 def demo_area_and_perimeter():
@@ -114,6 +136,144 @@ def demo_intersection_and_relations():
     line = LineString([(-2, 2), (10, 2)])
     assert a.intersection(line).length == 4.0
     assert a.distance(Point(7, 0)) == 3.0  # distance to the nearest point of the shape
+
+
+def demo_lines_segments_and_rays():
+    """segment = LineString of 2 points; Shapely has NO infinite line or half-line, so fake them"""
+    # A segment: a LineString through two points. This is the type to use for edges.
+    seg = LineString([(1, 1), (4, 5)])
+    assert seg.length == 5.0 and list(seg.coords) == [(1.0, 1.0), (4.0, 5.0)]
+    show("segment coords / length", (list(seg.coords), seg.length))
+
+    # A LineString may have more than two points (a polyline); zip consecutive coords to split it up.
+    path = LineString([(0, 0), (3, 0), (3, 4)])
+    assert path.length == 7.0 and len(list(zip(path.coords, path.coords[1:]))) == 2
+
+    # An infinite line does not exist. Extend a segment far beyond the area of interest instead:
+    # p + t * d for a very negative and a very positive t (here 1000 is "far enough" for small puzzles).
+    def make_line(p, q, far=1000):
+        dx, dy = q[0] - p[0], q[1] - p[1]
+        return LineString([(p[0] - far * dx, p[1] - far * dy), (p[0] + far * dx, p[1] + far * dy)])
+
+    line = make_line((0, 0), (1, 1))  # the line y = x
+    assert line.intersects(Point(7, 7)) and not line.intersects(Point(7, 8))
+
+    # A half-line (ray): starts at a point and runs forever in one direction.
+    def make_ray(origin, direction, far=1000):
+        ox, oy = origin
+        dx, dy = direction
+        return LineString([origin, (ox + far * dx, oy + far * dy)])
+
+    ray = make_ray((2, 2), (1, 0))  # from (2, 2) going right
+    assert ray.intersects(Point(50, 2)) and not ray.intersects(Point(1, 2))  # nothing behind the origin
+    show("ray hits box(4,0,6,4)?", ray.intersects(box(4, 0, 6, 4)))
+
+    # Clip an infinite line or ray to a polygon to get the part that really lies inside it.
+    inside = box(0, 0, 10, 10).intersection(line)
+    assert inside.length == 200 ** 0.5  # the diagonal of the box, from (0,0) to (10,10)
+
+    # The 'far' trick is only safe when far * |d| is larger than anything in the puzzle. For exactness
+    # with huge coordinates, do the maths yourself (see demo_segment_intersection_by_hand).
+
+
+def demo_segment_intersection():
+    """do two segments intersect? where? proper crossing vs touching vs overlapping"""
+    a = LineString([(0, 0), (4, 4)])
+    b = LineString([(0, 4), (4, 0)])  # an X with a
+    assert a.intersects(b)
+    pt = a.intersection(b)  # the shared part: a Point here
+    assert pt.geom_type == "Point" and (pt.x, pt.y) == (2.0, 2.0)
+    show("X crossing: intersects / point", (a.intersects(b), (pt.x, pt.y)))
+
+    # intersects() is True for ANY shared point, including a mere endpoint touch.
+    c = LineString([(4, 4), (8, 4)])  # starts exactly where a ends
+    assert a.intersects(c) and a.touches(c)  # touches: share only boundary points (the endpoints)
+    assert not a.crosses(c)  # crosses: a proper X through the interior of both
+    assert a.crosses(b)
+    show("endpoint touch: intersects / touches / crosses", (a.intersects(c), a.touches(c), a.crosses(c)))
+
+    # T-junction: an endpoint of one lies in the middle of the other. Counts as intersects, not crosses.
+    t = LineString([(2, 2), (2, 9)])
+    assert a.intersects(t) and not a.crosses(t)
+
+    # Collinear overlap gives a LineString (a shared piece), not a Point.
+    d = LineString([(2, 2), (6, 6)])
+    shared = a.intersection(d)
+    assert shared.geom_type == "LineString" and shared.length == 8 ** 0.5
+    show("collinear overlap", list(shared.coords))
+
+    # Parallel / disjoint segments: no intersection, and the intersection is an empty geometry.
+    e = LineString([(0, 1), (4, 5)])  # parallel to a
+    assert not a.intersects(e) and a.intersection(e).is_empty
+    # Segments are finite: two lines may cross, but the SEGMENTS do not reach each other.
+    f = LineString([(10, 0), (10, 1)])
+    assert not a.intersects(f)
+
+
+def demo_segment_intersection_by_hand():
+    """the same test in plain integer maths: exact, fast, no objects (for hot loops)"""
+
+    def cross(o, p, q):
+        """> 0 if o->p->q turns left, < 0 right, 0 collinear"""
+        return (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0])
+
+    def on_segment(p, q, r):  # r is collinear with p-q: is it between them?
+        return min(p[0], q[0]) <= r[0] <= max(p[0], q[0]) and min(p[1], q[1]) <= r[1] <= max(p[1], q[1])
+
+    def segments_intersect(p1, p2, p3, p4):
+        d1, d2 = cross(p3, p4, p1), cross(p3, p4, p2)
+        d3, d4 = cross(p1, p2, p3), cross(p1, p2, p4)
+        if ((d1 > 0) != (d2 > 0)) and ((d3 > 0) != (d4 > 0)) and 0 not in (d1, d2, d3, d4):
+            return True  # proper crossing: each segment's ends are on opposite sides of the other
+        return (
+            (d1 == 0 and on_segment(p3, p4, p1))
+            or (d2 == 0 and on_segment(p3, p4, p2))
+            or (d3 == 0 and on_segment(p1, p2, p3))
+            or (d4 == 0 and on_segment(p1, p2, p4))
+        )  # touching / collinear cases
+
+    assert segments_intersect((0, 0), (4, 4), (0, 4), (4, 0))  # X
+    assert segments_intersect((0, 0), (4, 4), (4, 4), (8, 4))  # endpoint touch
+    assert not segments_intersect((0, 0), (4, 4), (0, 1), (4, 5))  # parallel
+    assert not segments_intersect((0, 0), (4, 4), (10, 0), (10, 1))  # lines cross, segments do not
+    show("by hand agrees with Shapely", True)
+
+
+def demo_segment_vs_polygon():
+    """does a segment hit a polygon? is it inside? how much of it is inside?"""
+    poly = Polygon(CORNERS)
+
+    inside = LineString([(3, 4), (8, 4)])  # entirely in the interior
+    assert poly.intersects(inside) and poly.covers(inside) and poly.contains(inside)
+
+    outside = LineString([(0, 0), (1, 0)])
+    assert not poly.intersects(outside) and poly.disjoint(outside)
+
+    cutting = LineString([(0, 4), (5, 4)])  # starts outside, enters through the left edge x == 2
+    assert poly.intersects(cutting) and not poly.covers(cutting)
+    assert poly.crosses(cutting)  # passes from the outside into the interior
+    assert poly.intersection(cutting).length == 3.0  # the part inside: x from 2 to 5
+    show("segment cutting in: inside part", list(poly.intersection(cutting).coords))
+
+    on_border = LineString([(2, 3), (7, 3)])  # runs along an edge
+    assert poly.intersects(on_border) and poly.covers(on_border) and not poly.contains(on_border)
+
+    touching = LineString([(0, 3), (2, 3)])  # only its end meets the polygon, at the corner (2, 3)
+    assert poly.intersects(touching) and poly.touches(touching) and not poly.crosses(touching)
+
+    # Intersects with the BORDER only (ignores the filled inside): use poly.boundary.
+    assert poly.boundary.intersects(cutting) and not poly.boundary.intersects(inside)
+
+    # Which edges of the polygon does a segment cross, and where?
+    c = list(poly.exterior.coords)
+    for p, q in zip(c, c[1:]):
+        hit = LineString([p, q]).intersection(cutting)
+        if not hit.is_empty:
+            show(f"edge {p}->{q} meets the segment at", (hit.x, hit.y))
+
+    # Rays and lines against a polygon work the same way once you have built them as above.
+    ray = LineString([(0, 4), (1000, 4)])
+    assert poly.intersects(ray) and poly.intersection(ray).length == 9.0  # y = 4 from x = 2 to x = 11
 
 
 def demo_overlapping_rectangles():
