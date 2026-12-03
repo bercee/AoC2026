@@ -7,6 +7,7 @@ dependencies = [
     "networkx>=3.7",
     "numpy>=2.5",
     "shapely>=2.1",
+    "z3-solver>=4.12",
 ]
 
 [tool.setuptools]

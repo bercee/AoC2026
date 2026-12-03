@@ -30,6 +30,7 @@ TOPICS = [
     "numpy_examples",        # NumPy: grids, masks, slicing, broadcasting, prefix sums, pitfalls
     "networkx_examples",     # NetworkX: shortest paths, components, DAGs, cliques, MST, flow
     "shapely_examples",      # Shapely: polygons, covers/contains, intersections, boxes, area, STRtree
+    "z3_examples",           # Z3: constraints and optimisation, equation systems, puzzles, bit vectors
     "aoc_style",             # how a solutions/dayNN.py looks, using utils
 ]
 
