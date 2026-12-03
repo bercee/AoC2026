@@ -9,6 +9,9 @@ Replace everything below with whatever you want to try.
 from itertools import repeat
 
 from utils import ints  # project helpers can be imported too
-l = 10
-t = [ [0]*l for _ in range(l)]
-print (t)
+# l = 10
+# t = [ [0]*l for _ in range(l)]
+# print (t)
+sol = list(repeat(0, 5));
+
+print(sol)
