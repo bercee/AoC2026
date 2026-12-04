@@ -1,60 +1,46 @@
 """Advent of Code 2026 - Day 4"""
-from utils import blocks, grid, ints  # noqa: F401  (handy helpers, delete what you don't need)
+
+from utils import (
+    blocks,
+    grid,
+    ints,
+)  # noqa: F401  (handy helpers, delete what you don't need)
+
+
+# I have not used AI to clean this up. This is all natural, baby :) 
 
 def split_to_chucks(s, l):
-    chunks, chunk_size = len(s), l
-    return [ s[i:i+chunk_size] for i in range(0, chunks, chunk_size) ]
+    return [s[i : i + l] for i in range(0, len(s), l)]
 
 
-def find_shortest_instr(s: str) -> tuple[int, str]:
-    for i in range(1, len(s)+1):
-        times = (len(s) // i) + 1
-        test = (s[:i]*times)[:len(s)]
-        if test == s:
-            return i, test
-    return len(s), s
+def first_non_question_mark(s) -> str:
+    for c in s:
+        if c != "?":
+            return c
+    return ""
 
-def find_shortest_instr2(s: str):
-    for i in range(1, len(s)+1):
-        chunks = split_to_chucks(s, i)
+
+def find_shortest_instr(s: str):
+    for l in range(1, len(s) + 1):
+        chunks = split_to_chucks(s, l)
+        chunks[-1] += '?' * (l - len(chunks[-1]))
         good = True
-        # print(chunks)
-        for pos in range(i):
-            col = ""
-            for c in chunks:
-                col += c[pos] if len(c) > pos else "?"
-            # print(col)
-            filtered = [cc for cc in col if cc != "?"]
-            if len(filtered) == 0:
-                # print(chunks)
+        for col in zip(*chunks):
+            base = first_non_question_mark(col)
+            if not base:
                 continue
-            pivot = filtered[0]
-            if not all(cc == pivot or cc == "?" for cc in col):
-                # print(chunks)
-                # return i, chunks[0]
+            if not all(c == base or c == "?" for c in col):
                 good = False
                 break
         if good:
-            # return i, chunks[0]
-            return i
-    # return len(s), s
+            return l
     return len(s)
-        
-            
 
 
-        
 
 def part1(lines: list[str]):
-    print(lines[2], find_shortest_instr2(lines[2]))
-    # print(split_to_chucks(lines[0], 3))
-    # for l in lines:
-        # print(l, find_shortest_instr2(l))
-    return sum(find_shortest_instr2(l) for l in lines)
-    raise NotImplementedError
+    return sum(find_shortest_instr(l) for l in lines)
 
 
 def part2(lines: list[str]):
-    l = "".join(lines)
-    return find_shortest_instr2(l)
-    raise NotImplementedError
+    return find_shortest_instr("".join(lines))
