@@ -14,4 +14,8 @@ from utils import ints  # project helpers can be imported too
 # print (t)
 sol = list(repeat(0, 5));
 
-print(sol)
+# print(sol)
+s = "?a???"
+char = s.find(next(filter(lambda cc: cc != "?", s)))
+l = filter(lambda cc: cc != "?", s)
+print(l)
