@@ -6,7 +6,7 @@
 A bare expression on its own line is shown like in a REPL: "[line N] value".
 Replace everything below with whatever you want to try.
 """
-from itertools import repeat
+from itertools import product, repeat
 
 from utils import ints  # project helpers can be imported too
 # l = 10
@@ -15,7 +15,12 @@ from utils import ints  # project helpers can be imported too
 sol = list(repeat(0, 5));
 
 # print(sol)
-s = "?a???"
-char = s.find(next(filter(lambda cc: cc != "?", s)))
-l = filter(lambda cc: cc != "?", s)
-print(l)
+# s = "?a???"
+# char = s.find(next(filter(lambda cc: cc != "?", s)))
+# l = filter(lambda cc: cc != "?", s)
+# print(l)
+
+# print(list(product(range(2), repeat=3)))
+# print(125//10)
+octa = lambda i: 0 if not i else int(oct(int(i))[2:])
+print(octa(4))
