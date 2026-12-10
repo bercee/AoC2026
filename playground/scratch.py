@@ -22,5 +22,8 @@ sol = list(repeat(0, 5));
 
 # print(list(product(range(2), repeat=3)))
 # print(125//10)
-octa = lambda i: 0 if not i else int(oct(int(i))[2:])
-print(octa(4))
+# octa = lambda i: 0 if not i else int(oct(int(i))[2:])
+# print(octa(4))
+
+removable_map = [0] * 5
+print(removable_map)
