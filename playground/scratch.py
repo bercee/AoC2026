@@ -25,5 +25,16 @@ sol = list(repeat(0, 5));
 # octa = lambda i: 0 if not i else int(oct(int(i))[2:])
 # print(octa(4))
 
-removable_map = [0] * 5
-print(removable_map)
+# removable_map = [0] * 5
+# print(removable_map)
+
+# def a(n):
+#     return ((2*n+1)**2 - 1) // 8
+
+# def sums(n):
+#     return n*(n+1)/2
+
+# for n in range(100):
+#     print(f"n={n}, a(n)={a(n)}")
+
+print ("adsfr".split(""))
